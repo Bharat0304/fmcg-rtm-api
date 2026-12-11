@@ -22,6 +22,21 @@ function aggregateItems(items: CreateOrderBody["items"]) {
     .sort((a, b) => (a.skuCode < b.skuCode ? -1 : a.skuCode > b.skuCode ? 1 : 0));
 }
 
+function payloadMatchesOrder(
+  order: OrderWithItems,
+  body: CreateOrderBody,
+  items: { skuCode: string; qty: number }[],
+): boolean {
+  if (order.salesRepId !== body.sales_rep_id || order.outletId !== body.outlet_id) {
+    return false;
+  }
+  if (order.items.length !== items.length) {
+    return false;
+  }
+  const orderQuantities = new Map(order.items.map((i) => [i.skuCode, i.qty]));
+  return items.every((item) => orderQuantities.get(item.skuCode) === item.qty);
+}
+
 function formatOrder(order: OrderWithItems) {
   return {
     id: order.id,
@@ -151,7 +166,14 @@ export async function placeOrder(body: CreateOrderBody) {
     ) {
       const existing = await repo.findOrderByIdempotencyKey(body.idempotency_key);
       if (existing) {
-        return { order: formatOrder(existing), replayed: true };
+        if (payloadMatchesOrder(existing, body, items)) {
+          return { order: formatOrder(existing), replayed: true };
+        }
+        throw new AppError(
+          409,
+          "IDEMPOTENCY_KEY_REUSE",
+          "Idempotency key was already used with a different request payload",
+        );
       }
     }
     throw error;

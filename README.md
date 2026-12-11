@@ -39,6 +39,17 @@ npx prisma db seed
 | `npm run db:seed` | Seed database (idempotent) |
 | `npm run db:studio` | Open Prisma Studio |
 
+## API endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/health` | Liveness + database connectivity |
+| GET | `/api/v1/reps/:repId/beat-plan` | Daily beat plan with outlets sorted by distance |
+| POST | `/api/v1/visits/check-in` | GPS store check-in (500 m geofence) |
+| POST | `/api/v1/orders` | Place retailer order (atomic stock + credit update) |
+
+Full request/response examples and error codes: [`docs/api-examples.md`](docs/api-examples.md). A Postman collection is at [`postman-collection.json`](postman-collection.json).
+
 ## Health check
 
 ```bash

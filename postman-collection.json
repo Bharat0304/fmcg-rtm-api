@@ -1,0 +1,61 @@
+{
+  "info": {
+    "name": "FMCG RTM API",
+    "description": "FMCG Route-to-Market API — beat planning, store check-in and order management",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "repId", "value": "b0000000-0000-4000-8000-000000000001" },
+    { "key": "outletId", "value": "d0000000-0000-4000-8000-000000000001" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Beat Plan (with coordinates)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reps/{{repId}}/beat-plan?date=2026-12-14&lat=12.9719&lng=77.6412",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "reps", "{{repId}}", "beat-plan"],
+          "query": [
+            { "key": "date", "value": "2026-12-14" },
+            { "key": "lat", "value": "12.9719" },
+            { "key": "lng", "value": "77.6412" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Store Check-in",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sales_rep_id\": \"{{repId}}\",\n  \"outlet_id\": \"{{outletId}}\",\n  \"lat\": 12.9759,\n  \"lng\": 77.6012\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/visits/check-in"
+      }
+    },
+    {
+      "name": "Place Order",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sales_rep_id\": \"{{repId}}\",\n  \"outlet_id\": \"{{outletId}}\",\n  \"idempotency_key\": \"demo-order-1\",\n  \"items\": [\n    { \"sku_code\": \"SKU-TEA-500G\", \"qty\": 2 },\n    { \"sku_code\": \"SKU-RICE-1KG\", \"qty\": 1 }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/orders"
+      }
+    }
+  ]
+}

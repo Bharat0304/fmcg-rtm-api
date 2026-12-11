@@ -385,4 +385,53 @@ describe("POST /api/v1/orders", () => {
     expect(await dueOf(IDS.oCreditConc)).toBeCloseTo(100, 2);
     expect(await orderCountForOutlet(IDS.oCreditConc)).toBe(1);
   });
+
+  it("rejects reuse of an idempotency key with a different payload", async () => {
+    const first = await request(app).post(URL).send(
+      orderBody(IDS.oMain, [{ sku_code: "T-TEA", qty: 1 }], {
+        idempotency_key: "order-key-mismatch-1",
+      }),
+    );
+    expect(first.status).toBe(201);
+
+    const differentItems = await request(app).post(URL).send(
+      orderBody(IDS.oMain, [{ sku_code: "T-TEA", qty: 2 }], {
+        idempotency_key: "order-key-mismatch-1",
+      }),
+    );
+    expect(differentItems.status).toBe(409);
+    expect(differentItems.body.error.code).toBe("IDEMPOTENCY_KEY_REUSE");
+
+    const differentOutlet = await request(app).post(URL).send(
+      orderBody(IDS.oStock, [{ sku_code: "T-TEA", qty: 1 }], {
+        idempotency_key: "order-key-mismatch-1",
+      }),
+    );
+    expect(differentOutlet.status).toBe(409);
+    expect(differentOutlet.body.error.code).toBe("IDEMPOTENCY_KEY_REUSE");
+
+    const count = await prisma.order.count({
+      where: { idempotencyKey: "order-key-mismatch-1" },
+    });
+    expect(count).toBe(1);
+  });
+
+  it("creates exactly one order for concurrent requests with the same key", async () => {
+    const body = orderBody(IDS.oMain, [{ sku_code: "T-TEA", qty: 1 }], {
+      idempotency_key: "order-key-concurrent-1",
+    });
+
+    const [r1, r2] = await Promise.all([
+      request(app).post(URL).send(body),
+      request(app).post(URL).send(body),
+    ]);
+
+    expect([r1.status, r2.status].sort()).toEqual([200, 201]);
+    expect(r1.body.order.id).toBe(r2.body.order.id);
+
+    const count = await prisma.order.count({
+      where: { idempotencyKey: "order-key-concurrent-1" },
+    });
+    expect(count).toBe(1);
+  });
 });
