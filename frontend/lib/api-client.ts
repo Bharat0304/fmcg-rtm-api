@@ -1,6 +1,7 @@
 import type {
   ApiErrorBody, ApiErrorCode, BeatPlan, CheckInRequest, CheckInResponse,
   CreateOrderRequest, CreateOrderResponse, HealthResponse,
+  OrderListResponse, OutletListResponse, ProductListResponse, RepListResponse,
 } from "@/types/api";
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000").replace(/\/$/, "");
@@ -48,4 +49,14 @@ export const api = {
   checkIn: (b: CheckInRequest) => request<CheckInResponse>("/api/v1/visits/check-in", { method: "POST", body: JSON.stringify(b) }),
   /** status 201 = created, 200 = idempotent replay */
   createOrder: (b: CreateOrderRequest) => request<CreateOrderResponse>("/api/v1/orders", { method: "POST", body: JSON.stringify(b) }),
+  orders: (f?: { sales_rep_id?: string; outlet_id?: string }) => {
+    const q = new URLSearchParams();
+    if (f?.sales_rep_id) q.set("sales_rep_id", f.sales_rep_id);
+    if (f?.outlet_id) q.set("outlet_id", f.outlet_id);
+    const suffix = q.size ? `?${q}` : "";
+    return request<OrderListResponse>(`/api/v1/orders${suffix}`);
+  },
+  reps: () => request<RepListResponse>("/api/v1/reps"),
+  products: () => request<ProductListResponse>("/api/v1/products"),
+  outlets: () => request<OutletListResponse>("/api/v1/outlets"),
 };

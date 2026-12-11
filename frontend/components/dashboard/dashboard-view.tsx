@@ -8,11 +8,7 @@ import { cn, titleCase, todayInBusinessTz } from "@/lib/utils";
 import { Badge, Button, Card, CardHeader, EmptyState, Skeleton } from "@/components/ui/primitives";
 
 const UNAVAILABLE = [
-  ["Sales rep, outlet & product totals", "GET /reps, /outlets, /products"],
-  ["Orders today & order value", "GET /orders"],
-  ["Recent orders & order activity chart", "GET /orders"],
   ["Recent check-ins (all reps)", "GET /visits"],
-  ["Low-stock indicators", "GET /products"],
   ["Distributor name", "GET /distributors/current"],
 ];
 

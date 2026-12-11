@@ -16,6 +16,6 @@ If the backend sets `CORS_ORIGIN`, include `http://localhost:3001`.
 `npm run dev` · `npm run build` · `npm run typecheck`
 
 ## Notes
-- The API has no list endpoints (reps, outlets, products, orders). Sales reps are added by ID in the top bar,
-  verified through the beat-plan endpoint, and remembered in this browser only.
-- Nothing on screen is fabricated: widgets that need missing endpoints are listed as unavailable.
+- Pages: dashboard, beat planner, check-in, orders (history + rep filter), outlets (credit utilisation), products (stock status).
+- Sales reps are listed from `GET /api/v1/reps`; the selection is remembered in this browser only.
+- Order *placement* and check-in *submission* forms are still placeholders — the read views are live.

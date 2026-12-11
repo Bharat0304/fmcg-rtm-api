@@ -247,3 +247,61 @@ All writes run inside a single PostgreSQL interactive transaction:
 5. Apply `current_due += total` via conditional raw `UPDATE ... WHERE current_due + total <= credit_limit` — zero rows means credit exceeded.
 
 Any failure rolls back **everything**: no order, no items, no stock change, no due change. Stock deductions run in `product_id` order to minimize deadlock risk under the default `READ COMMITTED` isolation; conditional updates (not read-then-write) are what prevent overselling and credit overflow — no serializable isolation or retry loop is required. Rejected orders are never persisted.
+
+### GET /api/v1/orders
+
+Order history, newest first, including items. Optional filters: `sales_rep_id`, `outlet_id` (both UUIDs; invalid values → 400).
+
+```bash
+curl "http://localhost:3000/api/v1/orders?outlet_id=d0000000-0000-4000-8000-000000000001"
+```
+
+```json
+{
+  "orders": [
+    {
+      "id": "...",
+      "sales_rep_id": "...",
+      "outlet_id": "...",
+      "status": "CONFIRMED",
+      "total_amount": "500.00",
+      "idempotency_key": null,
+      "created_at": "2026-12-11T18:16:21.120Z",
+      "items": [
+        { "id": "...", "product_id": "...", "sku_code": "SKU-TEA-500G", "qty": 5, "unit_price": "100.00", "line_total": "500.00" }
+      ]
+    }
+  ]
+}
+```
+
+## Reference Data (read-only)
+
+### GET /api/v1/reps
+
+```json
+{ "reps": [ { "id": "...", "name": "Arun Kumar", "phone": "+91...", "distributor_id": "..." } ] }
+```
+
+### GET /api/v1/products
+
+```json
+{ "products": [ { "id": "...", "sku_code": "SKU-TEA-500G", "name": "Assam Tea 500g", "unit_price": "100.00", "stock_qty": 50, "distributor_id": "..." } ] }
+```
+
+### GET /api/v1/outlets
+
+```json
+{
+  "outlets": [
+    {
+      "id": "...", "name": "KR Market General Stores",
+      "lat": 12.9759, "lng": 77.6012,
+      "credit_limit": "10000.00", "current_due": "2000.00",
+      "beat": { "id": "...", "name": "Koramangala Morning Beat", "day_of_week": "MONDAY", "sales_rep_id": "..." }
+    }
+  ]
+}
+```
+
+All three are sorted deterministically (reps/products by name/sku, outlets by name) and return `200` with an empty array when no rows exist.

@@ -57,3 +57,21 @@ export type ApiErrorCode =
   | "IDEMPOTENCY_KEY_REUSE" | "CONFLICT" | "INTERNAL_ERROR" | "NETWORK_ERROR" | "UNKNOWN";
 
 export interface ApiErrorBody { error: { code: string; message: string; details?: unknown; requestId?: string } }
+
+export interface Rep { id: string; name: string; phone: string; distributor_id: string }
+export interface RepListResponse { reps: Rep[] }
+
+export interface Product {
+  id: string; sku_code: string; name: string;
+  unit_price: string; stock_qty: number; distributor_id: string;
+}
+export interface ProductListResponse { products: Product[] }
+
+export interface OutletBeat { id: string; name: string; day_of_week: DayOfWeek; sales_rep_id: string }
+export interface Outlet {
+  id: string; name: string; lat: number; lng: number;
+  credit_limit: string; current_due: string; beat: OutletBeat;
+}
+export interface OutletListResponse { outlets: Outlet[] }
+
+export interface OrderListResponse { orders: Order[] }

@@ -8,7 +8,7 @@ import {
   findOutletById,
   findSalesRepById,
 } from "../../repositories/reference.repository";
-import type { CreateOrderBody } from "./order.schema";
+import type { CreateOrderBody, ListOrdersQuery } from "./order.schema";
 import * as repo from "./order.repository";
 import type { OrderWithItems } from "./order.repository";
 
@@ -37,7 +37,7 @@ function payloadMatchesOrder(
   return items.every((item) => orderQuantities.get(item.skuCode) === item.qty);
 }
 
-function formatOrder(order: OrderWithItems) {
+export function formatOrder(order: OrderWithItems) {
   return {
     id: order.id,
     sales_rep_id: order.salesRepId,
@@ -178,4 +178,12 @@ export async function placeOrder(body: CreateOrderBody) {
     }
     throw error;
   }
+}
+
+export async function listOrders(query: ListOrdersQuery) {
+  const orders = await repo.findOrders({
+    salesRepId: query.sales_rep_id,
+    outletId: query.outlet_id,
+  });
+  return { orders: orders.map(formatOrder) };
 }

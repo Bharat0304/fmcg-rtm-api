@@ -79,6 +79,17 @@ export function applyOutletDue(tx: Tx, outletId: string, amount: Prisma.Decimal)
   `);
 }
 
+export function findOrders(filters: { salesRepId?: string; outletId?: string }) {
+  return prisma.order.findMany({
+    where: {
+      ...(filters.salesRepId ? { salesRepId: filters.salesRepId } : {}),
+      ...(filters.outletId ? { outletId: filters.outletId } : {}),
+    },
+    include: { items: true },
+    orderBy: { createdAt: "desc" },
+  });
+}
+
 export function findOrderByIdempotencyKey(key: string) {
   return prisma.order.findUnique({
     where: { idempotencyKey: key },

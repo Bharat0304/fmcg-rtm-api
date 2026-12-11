@@ -17,3 +17,10 @@ export const createOrderBodySchema = z
   .strict();
 
 export type CreateOrderBody = z.infer<typeof createOrderBodySchema>;
+
+export const listOrdersQuerySchema = z.object({
+  sales_rep_id: z.string().uuid("sales_rep_id must be a valid UUID").optional(),
+  outlet_id: z.string().uuid("outlet_id must be a valid UUID").optional(),
+});
+
+export type ListOrdersQuery = z.infer<typeof listOrdersQuerySchema>;
