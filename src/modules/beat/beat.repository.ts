@@ -1,12 +1,8 @@
 import { DayOfWeek } from "../../generated/prisma/enums";
 import { prisma } from "../../lib/prisma";
+import { findSalesRepById } from "../../repositories/reference.repository";
 
-export function findSalesRepById(id: string) {
-  return prisma.salesRep.findUnique({
-    where: { id },
-    select: { id: true, name: true },
-  });
-}
+export { findSalesRepById };
 
 export function findBeatWithOutlets(repId: string, dayOfWeek: DayOfWeek) {
   return prisma.beat.findUnique({
