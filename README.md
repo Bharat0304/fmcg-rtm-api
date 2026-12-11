@@ -39,6 +39,19 @@ npx prisma db seed
 | `npm run db:seed` | Seed database (idempotent) |
 | `npm run db:studio` | Open Prisma Studio |
 
+## Frontend
+
+A Next.js dashboard lives in `frontend/` (separate package — own `package.json`):
+
+```bash
+cd frontend
+cp .env.example .env.local   # NEXT_PUBLIC_API_URL=http://localhost:3000
+npm install
+npm run dev                  # http://localhost:3001
+```
+
+Pages: dashboard, beat planner (map + distance sorting), store check-in, order placement. Types in `frontend/types/api.ts` mirror the backend contract exactly. In development CORS allows all origins; in production set backend `CORS_ORIGIN` to include the frontend origin.
+
 ## API endpoints
 
 | Method | Path | Description |
