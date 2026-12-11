@@ -1,0 +1,166 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum DayOfWeek {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+enum OrderStatus {
+  CONFIRMED
+  REJECTED
+}
+
+model Distributor {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @db.VarChar(150)
+  regionCode String  @map("region_code") @db.VarChar(50)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  salesReps SalesRep[]
+  products  Product[]
+
+  @@map("distributors")
+}
+
+model SalesRep {
+  id            String   @id @default(uuid()) @db.Uuid
+  name          String   @db.VarChar(150)
+  phone         String   @db.VarChar(20)
+  distributorId String   @map("distributor_id") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  distributor Distributor @relation(fields: [distributorId], references: [id], onDelete: Restrict)
+  beats       Beat[]
+  visits      Visit[]
+  orders      Order[]
+
+  @@index([distributorId])
+  @@map("sales_reps")
+}
+
+model Beat {
+  id         String    @id @default(uuid()) @db.Uuid
+  name       String    @db.VarChar(150)
+  salesRepId String    @map("sales_rep_id") @db.Uuid
+  dayOfWeek  DayOfWeek @map("day_of_week")
+
+  salesRep SalesRep @relation(fields: [salesRepId], references: [id], onDelete: Restrict)
+  outlets  Outlet[]
+
+  @@unique([salesRepId, dayOfWeek])
+  @@map("beats")
+}
+
+model Outlet {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @db.VarChar(150)
+  beatId      String   @map("beat_id") @db.Uuid
+
+  lat         Decimal  @db.Decimal(10, 7)
+  lng         Decimal  @db.Decimal(10, 7)
+
+  creditLimit Decimal  @map("credit_limit") @db.Decimal(12, 2)
+  currentDue  Decimal  @default(0) @map("current_due") @db.Decimal(12, 2)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  beat   Beat    @relation(fields: [beatId], references: [id], onDelete: Restrict)
+  visits Visit[]
+  orders Order[]
+
+  @@index([beatId])
+  @@map("outlets")
+}
+
+model Product {
+  id            String   @id @default(uuid()) @db.Uuid
+  distributorId String   @map("distributor_id") @db.Uuid
+
+  skuCode       String   @unique @map("sku_code") @db.VarChar(100)
+  name          String   @db.VarChar(150)
+
+  unitPrice     Decimal  @map("unit_price") @db.Decimal(12, 2)
+  stockQty      Int      @default(0) @map("stock_qty")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  distributor Distributor @relation(fields: [distributorId], references: [id], onDelete: Restrict)
+  orderItems  OrderItem[]
+
+  @@index([distributorId])
+  @@map("products")
+}
+
+model Visit {
+  id          String   @id @default(uuid()) @db.Uuid
+  salesRepId  String   @map("sales_rep_id") @db.Uuid
+  outletId    String   @map("outlet_id") @db.Uuid
+
+  lat            Decimal @db.Decimal(10, 7)
+  lng            Decimal @db.Decimal(10, 7)
+  distanceMeters Decimal @map("distance_meters") @db.Decimal(12, 3)
+
+  businessDate DateTime @map("business_date") @db.Date
+
+  checkedInAt DateTime @default(now()) @map("checked_in_at") @db.Timestamptz(6)
+
+  salesRep SalesRep @relation(fields: [salesRepId], references: [id], onDelete: Restrict)
+  outlet   Outlet   @relation(fields: [outletId], references: [id], onDelete: Restrict)
+
+  @@unique([salesRepId, outletId, businessDate])
+  @@index([outletId, businessDate])
+  @@map("visits")
+}
+
+model Order {
+  id          String      @id @default(uuid()) @db.Uuid
+  outletId    String      @map("outlet_id") @db.Uuid
+  salesRepId  String      @map("sales_rep_id") @db.Uuid
+
+  status      OrderStatus @default(CONFIRMED)
+
+  totalAmount Decimal     @map("total_amount") @db.Decimal(12, 2)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  outlet   Outlet   @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  salesRep SalesRep @relation(fields: [salesRepId], references: [id], onDelete: Restrict)
+
+  items OrderItem[]
+
+  @@index([outletId, createdAt])
+  @@index([salesRepId, createdAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  id        String  @id @default(uuid()) @db.Uuid
+  orderId   String  @map("order_id") @db.Uuid
+  productId String  @map("product_id") @db.Uuid
+
+  skuCode   String  @map("sku_code") @db.VarChar(100)
+
+  qty       Int
+  unitPrice Decimal @map("unit_price") @db.Decimal(12, 2)
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@unique([orderId, productId])
+  @@index([productId])
+  @@map("order_items")
+}

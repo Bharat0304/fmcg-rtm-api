@@ -233,7 +233,23 @@ All timestamps are stored in UTC, while the concept of "today" for visits and or
 
 ---
 
-## 5. Assumptions and Design Decisions
+## 5. Database-Level Enforcement
+
+These business rules are backed by database constraints, not only application validation:
+
+| Rule | Enforcement |
+|------|-------------|
+| One beat per rep per weekday | `UNIQUE(sales_rep_id, day_of_week)` on `beats` |
+| One outlet per beat | `beat_id` FK on `outlets` |
+| One check-in per rep/outlet/business day | `business_date` column + `UNIQUE(sales_rep_id, outlet_id, business_date)` on `visits` |
+| Order price snapshot | `unit_price` and `sku_code` stored on `order_items` at order time |
+| No duplicate order lines | `UNIQUE(order_id, product_id)` on `order_items` |
+| No negative stock | `stock_qty >= 0` CHECK + conditional update |
+| No negative money/quantities | CHECK constraints on decimal/int columns |
+
+> A unique constraint on a timestamp cannot enforce the business-day rule, which is why `visits.business_date` exists as a separate column derived from the configured business timezone.
+
+## 6. Assumptions and Design Decisions
 
 | Question | Decision |
 |----------|----------|

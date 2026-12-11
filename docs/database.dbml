@@ -1,0 +1,121 @@
+Project FMCG_RTM {
+  database_type: 'PostgreSQL'
+  Note: 'FMCG Route-to-Market API database'
+}
+
+Table Distributor {
+  id uuid [pk]
+  name varchar(150) [not null]
+  region_code varchar(50) [not null]
+  created_at timestamptz [not null]
+}
+
+Table SalesRep {
+  id uuid [pk]
+  name varchar(150) [not null]
+  phone varchar(20) [not null]
+  distributor_id uuid [not null]
+  created_at timestamptz [not null]
+
+  indexes {
+    distributor_id
+  }
+}
+
+Table Beat {
+  id uuid [pk]
+  name varchar(150) [not null]
+  sales_rep_id uuid [not null]
+  day_of_week varchar(10) [not null]
+
+  indexes {
+    (sales_rep_id, day_of_week) [unique]
+  }
+}
+
+Table Outlet {
+  id uuid [pk]
+  name varchar(150) [not null]
+  beat_id uuid [not null]
+  lat decimal(10,7) [not null]
+  lng decimal(10,7) [not null]
+  credit_limit decimal(12,2) [not null]
+  current_due decimal(12,2) [not null, default: 0]
+  created_at timestamptz [not null]
+
+  indexes {
+    beat_id
+  }
+}
+
+Table Product {
+  id uuid [pk]
+  distributor_id uuid [not null]
+  sku_code varchar(100) [not null, unique]
+  name varchar(150) [not null]
+  unit_price decimal(12,2) [not null]
+  stock_qty int [not null, default: 0]
+  created_at timestamptz [not null]
+
+  indexes {
+    distributor_id
+  }
+}
+
+Table Visit {
+  id uuid [pk]
+  sales_rep_id uuid [not null]
+  outlet_id uuid [not null]
+  lat decimal(10,7) [not null]
+  lng decimal(10,7) [not null]
+  distance_meters decimal(12,3) [not null]
+  business_date date [not null]
+  checked_in_at timestamptz [not null]
+
+  indexes {
+    (sales_rep_id, outlet_id, business_date) [unique]
+    (outlet_id, business_date)
+  }
+}
+
+Table Order {
+  id uuid [pk]
+  outlet_id uuid [not null]
+  sales_rep_id uuid [not null]
+  status varchar(20) [not null]
+  total_amount decimal(12,2) [not null]
+  created_at timestamptz [not null]
+
+  indexes {
+    (outlet_id, created_at)
+    (sales_rep_id, created_at)
+  }
+}
+
+Table OrderItem {
+  id uuid [pk]
+  order_id uuid [not null]
+  product_id uuid [not null]
+  sku_code varchar(100) [not null]
+  qty int [not null]
+  unit_price decimal(12,2) [not null]
+
+  indexes {
+    (order_id, product_id) [unique]
+    product_id
+  }
+}
+
+Ref: SalesRep.distributor_id > Distributor.id
+Ref: Beat.sales_rep_id > SalesRep.id
+Ref: Outlet.beat_id > Beat.id
+Ref: Product.distributor_id > Distributor.id
+
+Ref: Visit.sales_rep_id > SalesRep.id
+Ref: Visit.outlet_id > Outlet.id
+
+Ref: Order.sales_rep_id > SalesRep.id
+Ref: Order.outlet_id > Outlet.id
+
+Ref: OrderItem.order_id > Order.id
+Ref: OrderItem.product_id > Product.id
