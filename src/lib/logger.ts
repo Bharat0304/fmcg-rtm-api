@@ -4,7 +4,11 @@ import { env } from "../config/env";
 export const logger = pino({
   level: env.NODE_ENV === "production" ? "info" : "debug",
   redact: {
-    paths: ["req.headers.authorization", "DATABASE_URL"],
+    paths: [
+      "req.headers.authorization",
+      "req.headers.cookie",
+      "DATABASE_URL",
+    ],
     remove: true,
   },
   ...(env.NODE_ENV === "development"
