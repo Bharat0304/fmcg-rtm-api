@@ -1,14 +1,23 @@
 {
   "name": "fmcg-rtm-api",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "FMCG Route-to-Market API",
+  "main": "src/server.ts",
   "directories": {
     "doc": "docs",
-    "test": "test"
+    "test": "tests"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:seed": "prisma db seed",
+    "db:studio": "prisma studio"
   },
   "repository": {
     "type": "git",
@@ -25,13 +34,27 @@
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "cors": "^2.8.6",
     "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "helmet": "^9.0.0",
     "pg": "^8.23.1",
-    "typescript": "^7.0.2"
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
+    "pino-pretty": "^13.2.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
+    "@types/pino-http": "^5.8.4",
+    "@types/supertest": "^7.2.1",
     "prisma": "^7.10.1",
-    "tsx": "^4.23.15"
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   }
 }
