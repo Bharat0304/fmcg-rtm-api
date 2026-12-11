@@ -34,6 +34,7 @@ Logical schema for the FMCG Route-to-Market API. Implemented in `prisma/schema.p
 - `OrderItem` uses `product_id` as the FK and snapshots `sku_code`, `qty`, and `unit_price` at order time, so historical orders are unaffected by later price changes.
 - `OrderItem` enforces `UNIQUE(order_id, product_id)` — duplicate SKUs are aggregated before insert.
 - `Order.status` uses `OrderStatus` enum (`CONFIRMED`, `REJECTED`); only confirmed orders are persisted per the business rules.
+- `Product.sku_code` is **globally unique** across all distributors. Order requests reference SKUs by `sku_code`, so a globally unique code keeps lookups unambiguous. If multi-distributor SKU collisions ever become a requirement, this would move to `UNIQUE(distributor_id, sku_code)`.
 - All money columns are `Decimal` — no floating point.
 - Timestamps are `timestamptz` stored in UTC; `business_date` is a `date`.
 
