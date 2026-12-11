@@ -1,16 +1,61 @@
 "use client";
 import Link from "next/link";
 import { AlertTriangle, CheckCircle2, Circle, CircleSlash, RefreshCw, Route, Store, UserPlus } from "lucide-react";
-import { useBeatPlan, useHealth } from "@/hooks/use-api";
+import { useBeatPlan, useDistributorList, useHealth, useOutletList, useVisitList } from "@/hooks/use-api";
 import { useReps } from "@/lib/rep-context";
 import { ApiError } from "@/lib/api-client";
 import { cn, titleCase, todayInBusinessTz } from "@/lib/utils";
 import { Badge, Button, Card, CardHeader, EmptyState, Skeleton } from "@/components/ui/primitives";
 
-const UNAVAILABLE = [
-  ["Recent check-ins (all reps)", "GET /visits"],
-  ["Distributor name", "GET /distributors/current"],
-];
+function DistributorCard() {
+  const { data, isLoading } = useDistributorList();
+  const d = data?.distributors[0];
+  return (
+    <Card>
+      <CardHeader title="Distributor" />
+      <div className="px-5 py-4">
+        {isLoading ? <Skeleton className="h-5 w-32" /> : d ? (
+          <>
+            <p className="text-sm font-medium">{d.name}</p>
+            <p className="mt-0.5 font-mono text-xs text-faint">{d.region_code}</p>
+          </>
+        ) : <p className="text-sm text-muted">No distributor configured.</p>}
+      </div>
+    </Card>
+  );
+}
+
+function RecentVisitsCard({ repId }: { repId: string | null }) {
+  const visits = useVisitList(repId ? { sales_rep_id: repId } : undefined);
+  const outlets = useOutletList();
+  const outletName = new Map((outlets.data?.outlets ?? []).map((o) => [o.id, o.name]));
+  const recent = (visits.data?.visits ?? []).slice(0, 5);
+
+  return (
+    <Card>
+      <CardHeader title="Recent check-ins" description={repId ? "This rep" : "All reps"} />
+      {visits.isLoading ? (
+        <div className="space-y-3 p-5">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-8" />)}</div>
+      ) : recent.length === 0 ? (
+        <p className="px-5 py-4 text-sm text-muted">No check-ins recorded yet.</p>
+      ) : (
+        <ul className="divide-y divide-line">
+          {recent.map((v) => (
+            <li key={v.id} className="flex items-center justify-between gap-3 px-5 py-2.5">
+              <div className="min-w-0">
+                <p className="truncate text-sm">{outletName.get(v.outlet_id) ?? "Outlet"}</p>
+                <p className="text-[11px] text-faint">{v.business_date} · {v.distance_meters.toFixed(0)}m</p>
+              </div>
+              <span className="shrink-0 text-[11px] text-faint">
+                {new Date(v.checked_in_at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  );
+}
 
 function Kpi({ label, value, hint, loading }: { label: string; value: string; hint?: string; loading: boolean }) {
   return (
@@ -108,14 +153,8 @@ export function DashboardView() {
 
       <div className="space-y-6">
         <HealthCard />
-        <Card>
-          <CardHeader title="Not yet available" description="The current API has no endpoint for these widgets. They are intentionally not faked." />
-          <ul className="divide-y divide-line">
-            {UNAVAILABLE.map(([what, needs]) => (
-              <li key={what} className="px-5 py-3"><p className="text-sm">{what}</p><p className="font-mono text-[11px] text-faint">needs {needs}</p></li>
-            ))}
-          </ul>
-        </Card>
+        <DistributorCard />
+        <RecentVisitsCard repId={activeRepId} />
       </div>
     </div>
   );

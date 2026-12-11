@@ -1,5 +1,9 @@
 import type { Request, Response } from "express";
-import { listOutlets, listProducts, listReps } from "./catalog.service";
+import { listDistributors, listOutlets, listProducts, listReps } from "./catalog.service";
+
+export async function listDistributorsHandler(_req: Request, res: Response): Promise<void> {
+  res.json(await listDistributors());
+}
 
 export async function listRepsHandler(_req: Request, res: Response): Promise<void> {
   res.json(await listReps());

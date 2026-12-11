@@ -75,3 +75,13 @@ export interface Outlet {
 export interface OutletListResponse { outlets: Outlet[] }
 
 export interface OrderListResponse { orders: Order[] }
+
+export interface Distributor { id: string; name: string; region_code: string; created_at: string }
+export interface DistributorListResponse { distributors: Distributor[] }
+
+export interface Visit {
+  id: string; sales_rep_id: string; outlet_id: string;
+  lat: number; lng: number; distance_meters: number;
+  business_date: string; checked_in_at: string;
+}
+export interface VisitListResponse { visits: Visit[] }

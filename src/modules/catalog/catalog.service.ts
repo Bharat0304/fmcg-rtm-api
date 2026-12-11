@@ -1,5 +1,17 @@
 import * as repo from "./catalog.repository";
 
+export async function listDistributors() {
+  const distributors = await repo.listDistributors();
+  return {
+    distributors: distributors.map((d) => ({
+      id: d.id,
+      name: d.name,
+      region_code: d.regionCode,
+      created_at: d.createdAt.toISOString(),
+    })),
+  };
+}
+
 export async function listReps() {
   const reps = await repo.listSalesReps();
   return {

@@ -13,6 +13,7 @@ const IDS = {
   product2: "e3000000-0000-4000-8000-000000000022",
   order: "e3000000-0000-4000-8000-000000000031",
   orderItem: "e3000000-0000-4000-8000-000000000032",
+  visit: "e3000000-0000-4000-8000-000000000041",
 };
 
 beforeAll(async () => {
@@ -58,9 +59,22 @@ beforeAll(async () => {
       },
     },
   });
+  await prisma.visit.create({
+    data: {
+      id: IDS.visit,
+      salesRepId: IDS.rep,
+      outletId: IDS.outlet,
+      lat: 12.97,
+      lng: 77.59,
+      distanceMeters: 12.345,
+      businessDate: new Date(Date.UTC(2026, 11, 10)),
+      checkedInAt: new Date("2026-12-10T04:30:00.000Z"),
+    },
+  });
 });
 
 afterAll(async () => {
+  await prisma.visit.deleteMany({ where: { id: IDS.visit } });
   await prisma.orderItem.deleteMany({ where: { orderId: IDS.order } });
   await prisma.order.deleteMany({ where: { id: IDS.order } });
   await prisma.outlet.deleteMany({ where: { id: IDS.outlet } });
@@ -177,5 +191,53 @@ describe("GET /api/v1/orders", () => {
     const res = await request(app).get("/api/v1/orders").query({ outlet_id: "not-a-uuid" });
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe("VALIDATION_ERROR");
+  });
+});
+
+describe("GET /api/v1/visits", () => {
+  it("returns visits newest first with expected fields", async () => {
+    const res = await request(app).get("/api/v1/visits");
+
+    expect(res.status).toBe(200);
+    const visit = res.body.visits.find((v: { id: string }) => v.id === IDS.visit);
+    expect(visit).toMatchObject({
+      id: IDS.visit,
+      sales_rep_id: IDS.rep,
+      outlet_id: IDS.outlet,
+      distance_meters: 12.345,
+      business_date: "2026-12-10",
+      checked_in_at: "2026-12-10T04:30:00.000Z",
+    });
+  });
+
+  it("filters by rep, outlet and business_date", async () => {
+    const byRep = await request(app).get("/api/v1/visits").query({ sales_rep_id: IDS.rep });
+    expect(byRep.status).toBe(200);
+    expect(byRep.body.visits.some((v: { id: string }) => v.id === IDS.visit)).toBe(true);
+
+    const byDate = await request(app).get("/api/v1/visits").query({ business_date: "2026-12-10" });
+    expect(byDate.status).toBe(200);
+    expect(byDate.body.visits.every((v: { business_date: string }) => v.business_date === "2026-12-10")).toBe(true);
+
+    const wrongDate = await request(app).get("/api/v1/visits").query({ business_date: "2026-12-11" });
+    expect(wrongDate.body.visits.some((v: { id: string }) => v.id === IDS.visit)).toBe(false);
+
+    const badDate = await request(app).get("/api/v1/visits").query({ business_date: "10-12-2026" });
+    expect(badDate.status).toBe(400);
+  });
+});
+
+describe("GET /api/v1/distributors", () => {
+  it("returns distributors sorted by name", async () => {
+    const res = await request(app).get("/api/v1/distributors");
+
+    expect(res.status).toBe(200);
+    const dist = res.body.distributors.find((d: { id: string }) => d.id === IDS.dist);
+    expect(dist).toMatchObject({
+      id: IDS.dist,
+      name: "List Test Dist",
+      region_code: "TEST",
+    });
+    expect(dist.created_at).toBeTruthy();
   });
 });

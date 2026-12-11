@@ -29,3 +29,19 @@ export function createVisit(data: {
     },
   });
 }
+
+export function findVisits(filters: {
+  salesRepId?: string;
+  outletId?: string;
+  businessDate?: Date;
+}) {
+  return prisma.visit.findMany({
+    where: {
+      ...(filters.salesRepId ? { salesRepId: filters.salesRepId } : {}),
+      ...(filters.outletId ? { outletId: filters.outletId } : {}),
+      ...(filters.businessDate ? { businessDate: filters.businessDate } : {}),
+    },
+    orderBy: { checkedInAt: "desc" },
+    take: 200,
+  });
+}

@@ -2,6 +2,7 @@ import type {
   ApiErrorBody, ApiErrorCode, BeatPlan, CheckInRequest, CheckInResponse,
   CreateOrderRequest, CreateOrderResponse, HealthResponse,
   OrderListResponse, OutletListResponse, ProductListResponse, RepListResponse,
+  DistributorListResponse, VisitListResponse,
 } from "@/types/api";
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000").replace(/\/$/, "");
@@ -59,4 +60,13 @@ export const api = {
   reps: () => request<RepListResponse>("/api/v1/reps"),
   products: () => request<ProductListResponse>("/api/v1/products"),
   outlets: () => request<OutletListResponse>("/api/v1/outlets"),
+  distributors: () => request<DistributorListResponse>("/api/v1/distributors"),
+  visits: (f?: { sales_rep_id?: string; outlet_id?: string; business_date?: string }) => {
+    const q = new URLSearchParams();
+    if (f?.sales_rep_id) q.set("sales_rep_id", f.sales_rep_id);
+    if (f?.outlet_id) q.set("outlet_id", f.outlet_id);
+    if (f?.business_date) q.set("business_date", f.business_date);
+    const suffix = q.size ? `?${q}` : "";
+    return request<VisitListResponse>(`/api/v1/visits${suffix}`);
+  },
 };

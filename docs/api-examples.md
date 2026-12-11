@@ -305,3 +305,34 @@ curl "http://localhost:3000/api/v1/orders?outlet_id=d0000000-0000-4000-8000-0000
 ```
 
 All three are sorted deterministically (reps/products by name/sku, outlets by name) and return `200` with an empty array when no rows exist.
+
+### GET /api/v1/visits
+
+Check-in history, newest first (max 200). Optional filters: `sales_rep_id`, `outlet_id` (UUIDs), `business_date` (`YYYY-MM-DD`).
+
+```bash
+curl "http://localhost:3000/api/v1/visits?sales_rep_id=b0000000-0000-4000-8000-000000000001&business_date=2026-12-11"
+```
+
+```json
+{
+  "visits": [
+    {
+      "id": "a73ce334-c85a-4059-b58e-9a55baf612a0",
+      "sales_rep_id": "b0000000-0000-4000-8000-000000000001",
+      "outlet_id": "d0000000-0000-4000-8000-000000000001",
+      "lat": 12.9759,
+      "lng": 77.6012,
+      "distance_meters": 0,
+      "business_date": "2026-12-11",
+      "checked_in_at": "2026-12-11T18:05:14.579Z"
+    }
+  ]
+}
+```
+
+### GET /api/v1/distributors
+
+```json
+{ "distributors": [ { "id": "...", "name": "Sharma Distributors", "region_code": "IN-S", "created_at": "2026-12-11T..." } ] }
+```

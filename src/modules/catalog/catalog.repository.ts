@@ -1,5 +1,12 @@
 import { prisma } from "../../lib/prisma";
 
+export function listDistributors() {
+  return prisma.distributor.findMany({
+    select: { id: true, name: true, regionCode: true, createdAt: true },
+    orderBy: { name: "asc" },
+  });
+}
+
 export function listSalesReps() {
   return prisma.salesRep.findMany({
     select: { id: true, name: true, phone: true, distributorId: true },

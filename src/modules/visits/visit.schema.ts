@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isValidDateOnly } from "../../common/businessDate";
 
 export const checkInBodySchema = z
   .object({
@@ -10,3 +11,15 @@ export const checkInBodySchema = z
   .strict();
 
 export type CheckInBody = z.infer<typeof checkInBodySchema>;
+
+export const listVisitsQuerySchema = z.object({
+  sales_rep_id: z.string().uuid("sales_rep_id must be a valid UUID").optional(),
+  outlet_id: z.string().uuid("outlet_id must be a valid UUID").optional(),
+  business_date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "business_date must be in YYYY-MM-DD format")
+    .refine(isValidDateOnly, "business_date must be a real calendar date")
+    .optional(),
+});
+
+export type ListVisitsQuery = z.infer<typeof listVisitsQuerySchema>;

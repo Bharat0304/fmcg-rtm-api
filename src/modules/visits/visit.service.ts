@@ -1,14 +1,14 @@
 import { Prisma } from "../../generated/prisma/client";
 import { env } from "../../config/env";
-import { businessDateForInstant } from "../../common/businessDate";
+import { businessDateForInstant, parseBusinessDate } from "../../common/businessDate";
 import { AppError, conflict, forbidden, notFound } from "../../common/errors";
 import { haversineMeters } from "../../common/geo";
 import {
   findOutletById,
   findSalesRepById,
 } from "../../repositories/reference.repository";
-import type { CheckInBody } from "./visit.schema";
-import { createVisit } from "./visit.repository";
+import type { CheckInBody, ListVisitsQuery } from "./visit.schema";
+import { createVisit, findVisits } from "./visit.repository";
 
 const CHECK_IN_RADIUS_METERS = 500;
 
@@ -85,4 +85,25 @@ export async function checkIn(body: CheckInBody) {
     }
     throw error;
   }
+}
+
+export async function listVisits(query: ListVisitsQuery) {
+  const visits = await findVisits({
+    salesRepId: query.sales_rep_id,
+    outletId: query.outlet_id,
+    businessDate: query.business_date ? parseBusinessDate(query.business_date) : undefined,
+  });
+
+  return {
+    visits: visits.map((visit) => ({
+      id: visit.id,
+      sales_rep_id: visit.salesRepId,
+      outlet_id: visit.outletId,
+      lat: Number(visit.lat),
+      lng: Number(visit.lng),
+      distance_meters: Number(visit.distanceMeters),
+      business_date: visit.businessDate.toISOString().slice(0, 10),
+      checked_in_at: visit.checkedInAt.toISOString(),
+    })),
+  };
 }
