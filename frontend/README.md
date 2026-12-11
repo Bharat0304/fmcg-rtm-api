@@ -16,6 +16,6 @@ If the backend sets `CORS_ORIGIN`, include `http://localhost:3001`.
 `npm run dev` · `npm run build` · `npm run typecheck`
 
 ## Notes
-- Pages: dashboard, beat planner, check-in, orders (history + rep filter), outlets (credit utilisation), products (stock status).
+- Pages: dashboard, beat planner (GPS distance sorting), check-in (geolocation + manual coords), orders (placement form + history), outlets (credit utilisation), products (stock status).
 - Sales reps are listed from `GET /api/v1/reps`; the selection is remembered in this browser only.
-- Order *placement* and check-in *submission* forms are still placeholders — the read views are live.
+- Order placement requires a same-day check-in at the outlet (backend enforced); only checked-in outlets are selectable.

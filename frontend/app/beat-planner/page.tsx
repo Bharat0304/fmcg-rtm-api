@@ -1,5 +1,5 @@
-import { PhasePlaceholder } from "@/components/layout/phase-placeholder";
+import { BeatPlannerView } from "@/components/beat-planner/beat-planner-view";
 
 export default function Page() {
-  return <PhasePlaceholder title="Beat Planner" description="Daily route and outlet visit status." phase="Phase 2" endpoint="GET /api/v1/reps/:repId/beat-plan" />;
+  return <BeatPlannerView />;
 }

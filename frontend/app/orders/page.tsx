@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { ReceiptText } from "lucide-react";
 import { useOrderList, useOutletList, useRepList } from "@/hooks/use-api";
+import { OrderForm } from "@/components/orders/order-form";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge, Card, CardHeader, EmptyState, Skeleton } from "@/components/ui/primitives";
 
@@ -23,6 +24,8 @@ export default function Page() {
             {(reps.data?.reps ?? []).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
           </select>
         } />
+      <OrderForm />
+      <div className="mt-6">
       <Card>
         <CardHeader title="Recent orders" description="Newest first" />
         {orders.isLoading ? (
@@ -65,6 +68,7 @@ export default function Page() {
           </div>
         )}
       </Card>
+      </div>
     </>
   );
 }
