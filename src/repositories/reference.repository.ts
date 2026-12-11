@@ -3,7 +3,7 @@ import { prisma } from "../lib/prisma";
 export function findSalesRepById(id: string) {
   return prisma.salesRep.findUnique({
     where: { id },
-    select: { id: true, name: true },
+    select: { id: true, name: true, distributorId: true },
   });
 }
 

@@ -164,3 +164,86 @@ Records a store check-in. The rep's GPS coordinates must be within **500 metres*
 #### Duplicate check-in behavior
 
 Only one successful check-in per rep/outlet/business date is allowed. `business_date` is derived from the server clock in `BUSINESS_TIMEZONE` (Asia/Kolkata). The uniqueness is enforced by a database constraint — concurrent requests cannot create duplicates; the loser receives `409 DUPLICATE_CHECK_IN`.
+
+## Order Management
+
+### POST /api/v1/orders
+
+Places a retailer order. Requires a successful check-in for the same rep + outlet on the current `BUSINESS_TIMEZONE` business date.
+
+#### Request
+
+```json
+{
+  "sales_rep_id": "b0000000-0000-4000-8000-000000000001",
+  "outlet_id": "d0000000-0000-4000-8000-000000000001",
+  "idempotency_key": "optional-client-key",
+  "items": [
+    { "sku_code": "SKU-TEA-500G", "qty": 2 },
+    { "sku_code": "SKU-RICE-1KG", "qty": 1 }
+  ]
+}
+```
+
+- `items` must be non-empty; `qty` must be a positive integer.
+- Duplicate `sku_code` entries are aggregated before processing.
+- `idempotency_key` is optional; repeating a request with the same key returns the original order (`200`) instead of creating a duplicate (`201` on first success).
+- Prices, totals, dates and status are never taken from the client — all are derived server-side.
+
+#### Success — 201 Created
+
+```json
+{
+  "order": {
+    "id": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+    "sales_rep_id": "b0000000-0000-4000-8000-000000000001",
+    "outlet_id": "d0000000-0000-4000-8000-000000000001",
+    "status": "CONFIRMED",
+    "total_amount": "349.00",
+    "idempotency_key": "optional-client-key",
+    "created_at": "2026-12-11T18:30:00.000Z",
+    "items": [
+      {
+        "id": "...",
+        "product_id": "...",
+        "sku_code": "SKU-TEA-500G",
+        "qty": 2,
+        "unit_price": "100.00",
+        "line_total": "200.00"
+      },
+      {
+        "id": "...",
+        "product_id": "...",
+        "sku_code": "SKU-RICE-1KG",
+        "qty": 1,
+        "unit_price": "149.00",
+        "line_total": "149.00"
+      }
+    ]
+  }
+}
+```
+
+#### Error responses
+
+| Case | Status | Code |
+|------|--------|------|
+| Invalid body (empty items, bad qty, extra fields) | 400 | `VALIDATION_ERROR` |
+| Unknown rep / outlet / SKU | 404 | `NOT_FOUND` / `PRODUCT_NOT_FOUND` |
+| Outlet not assigned to rep | 403 | `OUTLET_NOT_ASSIGNED` |
+| Product belongs to another distributor | 403 | `PRODUCT_NOT_IN_DISTRIBUTOR` |
+| No check-in today for this outlet | 403 | `CHECK_IN_REQUIRED` |
+| Insufficient stock for any SKU | 409 | `INSUFFICIENT_STOCK` |
+| `current_due + total > credit_limit` | 409 | `CREDIT_LIMIT_EXCEEDED` |
+
+#### Atomicity and concurrency
+
+All writes run inside a single PostgreSQL interactive transaction:
+
+1. Verify today's check-in exists.
+2. Load products by SKU, verify distributor ownership, compute `total_amount` with `Prisma.Decimal` (never floats).
+3. Create the `CONFIRMED` order + items (with `sku_code`/`unit_price` snapshots).
+4. Deduct stock via conditional `UPDATE ... WHERE stock_qty >= qty` (`updateMany` + `decrement`) — zero rows affected means insufficient stock.
+5. Apply `current_due += total` via conditional raw `UPDATE ... WHERE current_due + total <= credit_limit` — zero rows means credit exceeded.
+
+Any failure rolls back **everything**: no order, no items, no stock change, no due change. Stock deductions run in `product_id` order to minimize deadlock risk under the default `READ COMMITTED` isolation; conditional updates (not read-then-write) are what prevent overselling and credit overflow — no serializable isolation or retry loop is required. Rejected orders are never persisted.

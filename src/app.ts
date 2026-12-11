@@ -7,6 +7,7 @@ import { notFoundHandler } from "./middleware/notFound";
 import { requestLogger } from "./middleware/requestLogger";
 import { beatRouter } from "./modules/beat/beat.routes";
 import { healthRouter } from "./modules/health/health.routes";
+import { orderRouter } from "./modules/order/order.routes";
 import { visitRouter } from "./modules/visits/visit.routes";
 
 export const app = express();
@@ -26,6 +27,7 @@ app.use(express.urlencoded({ extended: false, limit: "100kb" }));
 app.use(healthRouter);
 app.use("/api/v1", beatRouter);
 app.use("/api/v1", visitRouter);
+app.use("/api/v1", orderRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
