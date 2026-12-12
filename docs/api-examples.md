@@ -158,7 +158,7 @@ Records a store check-in. The rep's GPS coordinates must be within **500 metres*
 | Malformed body / invalid UUID / coords out of range / extra fields (e.g. `checked_in_at`) | 400 | `VALIDATION_ERROR` |
 | Rep or outlet not found | 404 | `NOT_FOUND` |
 | Outlet belongs to another rep's beat | 403 | `OUTLET_NOT_ASSIGNED` |
-| Distance > 500 m (exactly 500 m is accepted) | 403 | `OUTSIDE_GEOFENCE` |
+| Distance > 500 m (exactly 500 m is accepted) | 400 | `OUTSIDE_GEOFENCE` |
 | Duplicate check-in, same rep + outlet + business date | 409 | `DUPLICATE_CHECK_IN` |
 
 #### Duplicate check-in behavior
@@ -232,9 +232,9 @@ Places a retailer order. Requires a successful check-in for the same rep + outle
 | Unknown rep / outlet / SKU | 404 | `NOT_FOUND` / `PRODUCT_NOT_FOUND` |
 | Outlet not assigned to rep | 403 | `OUTLET_NOT_ASSIGNED` |
 | Product belongs to another distributor | 403 | `PRODUCT_NOT_IN_DISTRIBUTOR` |
-| No check-in today for this outlet | 403 | `CHECK_IN_REQUIRED` |
-| Insufficient stock for any SKU | 409 | `INSUFFICIENT_STOCK` |
-| `current_due + total > credit_limit` | 409 | `CREDIT_LIMIT_EXCEEDED` |
+| No check-in today for this outlet | 400 | `CHECK_IN_REQUIRED` |
+| Insufficient stock for any SKU | 400 | `INSUFFICIENT_STOCK` |
+| `current_due + total > credit_limit` | 400 | `CREDIT_LIMIT_EXCEEDED` |
 
 #### Atomicity and concurrency
 

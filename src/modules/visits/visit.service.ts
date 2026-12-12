@@ -44,7 +44,7 @@ export async function checkIn(body: CheckInBody) {
 
   if (distanceMeters > CHECK_IN_RADIUS_METERS) {
     throw new AppError(
-      403,
+      400,
       "OUTSIDE_GEOFENCE",
       `Check-in rejected: outlet is ${distanceMeters.toFixed(1)}m away (maximum ${CHECK_IN_RADIUS_METERS}m)`,
     );

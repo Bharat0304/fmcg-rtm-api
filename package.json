@@ -9,7 +9,6 @@
   },
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "dev:frontend": "npm --prefix frontend run dev",
     "start": "tsx src/server.ts",
     "build": "tsc",
     "typecheck": "tsc --noEmit",

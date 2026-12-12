@@ -260,19 +260,19 @@ describe("POST /api/v1/orders", () => {
     expect(res.body.error.code).toBe("OUTLET_NOT_ASSIGNED");
   });
 
-  it("returns 403 when there is no check-in today", async () => {
+  it("returns 400 when there is no check-in today", async () => {
     const res = await request(app).post(URL).send(
       orderBody(IDS.oNoCheckin, [{ sku_code: "T-TEA", qty: 1 }]),
     );
-    expect(res.status).toBe(403);
+    expect(res.status).toBe(400);
     expect(res.body.error.code).toBe("CHECK_IN_REQUIRED");
   });
 
-  it("returns 403 when the only check-in was on a previous business date", async () => {
+  it("returns 400 when the only check-in was on a previous business date", async () => {
     const res = await request(app).post(URL).send(
       orderBody(IDS.oYesterday, [{ sku_code: "T-TEA", qty: 1 }]),
     );
-    expect(res.status).toBe(403);
+    expect(res.status).toBe(400);
     expect(res.body.error.code).toBe("CHECK_IN_REQUIRED");
   });
 
@@ -289,7 +289,7 @@ describe("POST /api/v1/orders", () => {
       ]),
     );
 
-    expect(res.status).toBe(409);
+    expect(res.status).toBe(400);
     expect(res.body.error.code).toBe("INSUFFICIENT_STOCK");
     expect(await stockOf(IDS.pA)).toBe(stockA);
     expect(await stockOf(IDS.pB)).toBe(stockB);
@@ -306,7 +306,7 @@ describe("POST /api/v1/orders", () => {
       orderBody(IDS.oCredit, [{ sku_code: "T-TEA", qty: 1 }]),
     );
 
-    expect(res.status).toBe(409);
+    expect(res.status).toBe(400);
     expect(res.body.error.code).toBe("CREDIT_LIMIT_EXCEEDED");
     expect(await stockOf(IDS.pTea)).toBe(stockBefore);
     expect(await dueOf(IDS.oCredit)).toBe(dueBefore);
@@ -364,8 +364,8 @@ describe("POST /api/v1/orders", () => {
       request(app).post(URL).send(body),
     ]);
 
-    expect([r1.status, r2.status].sort()).toEqual([201, 409]);
-    const loser = r1.status === 409 ? r1 : r2;
+    expect([r1.status, r2.status].sort()).toEqual([201, 400]);
+    const loser = r1.status === 400 ? r1 : r2;
     expect(loser.body.error.code).toBe("INSUFFICIENT_STOCK");
     expect(await stockOf(IDS.pLow)).toBe(1);
     expect(await orderCountForOutlet(IDS.oStock)).toBe(1);
@@ -379,8 +379,8 @@ describe("POST /api/v1/orders", () => {
       request(app).post(URL).send(body),
     ]);
 
-    expect([r1.status, r2.status].sort()).toEqual([201, 409]);
-    const loser = r1.status === 409 ? r1 : r2;
+    expect([r1.status, r2.status].sort()).toEqual([201, 400]);
+    const loser = r1.status === 400 ? r1 : r2;
     expect(loser.body.error.code).toBe("CREDIT_LIMIT_EXCEEDED");
     expect(await dueOf(IDS.oCreditConc)).toBeCloseTo(100, 2);
     expect(await orderCountForOutlet(IDS.oCreditConc)).toBe(1);

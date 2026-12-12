@@ -83,7 +83,7 @@ export async function placeOrder(body: CreateOrderBody) {
       const checkIn = await repo.findCheckIn(tx, rep.id, outlet.id, businessDate);
       if (!checkIn) {
         throw new AppError(
-          403,
+          400,
           "CHECK_IN_REQUIRED",
           "No successful check-in found for this outlet on the current business date",
         );
@@ -138,7 +138,7 @@ export async function placeOrder(body: CreateOrderBody) {
         const updated = await repo.deductStock(tx, item.productId, item.qty);
         if (updated === 0) {
           throw new AppError(
-            409,
+            400,
             "INSUFFICIENT_STOCK",
             `Insufficient stock for SKU ${item.skuCode}`,
           );
@@ -148,7 +148,7 @@ export async function placeOrder(body: CreateOrderBody) {
       const dueUpdated = await repo.applyOutletDue(tx, outlet.id, totalAmount);
       if (dueUpdated === 0) {
         throw new AppError(
-          409,
+          400,
           "CREDIT_LIMIT_EXCEEDED",
           "Order would exceed the outlet credit limit",
         );

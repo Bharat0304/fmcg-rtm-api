@@ -130,7 +130,7 @@ describe("POST /api/v1/visits/check-in", () => {
     expect(res.body.visit.distance_meters).toBeCloseTo(500, 1);
   });
 
-  it("rejects a check-in beyond 500 metres with 403", async () => {
+  it("rejects a check-in beyond 500 metres with 400", async () => {
     const res = await request(app).post(URL).send({
       sales_rep_id: IDS.repA,
       outlet_id: IDS.outletFar,
@@ -138,7 +138,7 @@ describe("POST /api/v1/visits/check-in", () => {
       lng: 78.5,
     });
 
-    expect(res.status).toBe(403);
+    expect(res.status).toBe(400);
     expect(res.body.error.code).toBe("OUTSIDE_GEOFENCE");
 
     const count = await prisma.visit.count({
