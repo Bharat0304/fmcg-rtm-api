@@ -328,20 +328,4 @@ fmcg-rtm-api/
 └── postman-collection.json       # Postman collection
 ```
 
-## Limitations and Future Improvements
-
-**Current Limitations:**
-- No authentication or authorization
-- No role-based access control
-- No background job queues for async processing
-- No real-time notifications
-
-**Potential Future Improvements:**
-- JWT-based authentication for sales reps
-- RBAC for distributor admin access
-- Message queue for order processing and notifications
-- Analytics dashboard for sales performance
-- Mobile app integration for field representatives
-- Advanced routing algorithms with traffic data
-
 For detailed development setup and manual testing procedures, see [`docs/DEVELOPMENT_GUIDE.md`](docs/DEVELOPMENT_GUIDE.md).
